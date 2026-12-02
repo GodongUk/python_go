@@ -18,8 +18,6 @@ if "pos_orders" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = [{"role": "assistant", "content": "안녕하세요! '총매출', '인기상품', '주문건수' 등을 물어보세요."}]
 
-
-
 #3. 사이드바 데이터 로드 및 초기화
 st.sidebar.header("⚙️ 데이터 관리")
 uploaded = st.sidebar.file_uploader("추가 매출 CSV 업로드 (UTF-8)", type=["csv"])
@@ -32,11 +30,13 @@ if uploaded is not None:
     except ValueError as exc:
         st.sidebar.error(str(exc))
 else:
-    if sample_path is not None:
-        base_rows =parse_sales(sample_path.read_bytes())
+    if sample_path.exists():
+        base_rows = parse_sales(sample_path.read_bytes())
     else:
-        base_rows = [{"product": "book", "quantity": 2, "price": 12000}, {"product": "pen", "quantity": 5, "price": 1500}]
-all_rows = base_rows + st.session_state.pos_orders
+        base_rows = [
+            {"product": "book", "quantity": 2, "price": 12000},
+            {"product": "pen", "quantity": 5, "price": 1500}
+            ]
 
 if st.sidebar.button("요약 캐시 초기화"):
     get_cached_summary.clear()
@@ -47,6 +47,8 @@ if st.sidebar.button("POS 입력 내역 초기화"):
     st.sidebar.warning("현장 주문 내역이 초기화되었습니다.")
 
 #4. 메인 3개 탭 구현 요구사항
+# 기본 데이터 + POS 현장 주문 데이터 통합
+all_rows = base_rows + st.session_state.pos_orders
 # 탭1
 tab1, tab2, tab3 = st.tabs(["📊 매출 대시보드", "💳 POS 주문 입력", "💬 매출 도우미 챗봇"])
 with tab1:
